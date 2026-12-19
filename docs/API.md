@@ -1,0 +1,3 @@
+# API
+
+Rotas do servidor local (`npm run server`). Público: `GET /api/saude`, `GET /api/publico/:tenant`, `POST /api/publico/verificar` com `tenantId`, `empresaId` e `cobranca`. Autenticado: `POST /api/login`, `POST /api/logout`, `GET` e `POST /api/tenant/:id/empresas`, `GET` e `POST /api/tenant/:id/conferencias`, `POST /api/tenant/:id/conferencias/concluir`, `GET /api/tenant/:id/auditoria`, `GET /api/tenant/:id/exportar`, `POST /api/tenant/:id/purgar`, `DELETE /api/tenant/:id/excluir`, `PUT /api/tenant/:id`. Acesso cruzado responde 404, papel sem permissão responde 403, excesso responde 429 com Retry-After.

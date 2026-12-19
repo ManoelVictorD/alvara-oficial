@@ -1,0 +1,44 @@
+{
+  "description": "Alvará Oficial: SaaS de verificação de cobrança de alvará para PMEs e contadores contra o golpe que usa razão social, CNPJ e endereço reais e cobra Pix com ameaça de dívida ativa. Veredito com sinais, fila de conferências por empresa, isolamento multi-tenant no servidor e trilha de auditoria encadeada.",
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "axe-core": "4.14.1",
+    "jsdom": "^27.4.0",
+    "pixelmatch": "^8.0.0",
+    "playwright-core": "^1.55.0",
+    "pngjs": "^7.0.0",
+    "typescript": "5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2",
+    "eslint": "9.39.1",
+    "@eslint/js": "9.39.1",
+    "globals": "16.5.0"
+  },
+  "engines": {
+    "node": ">=24.24.0"
+  },
+  "name": "alvara-oficial",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "console-check": "node scripts/console-check.mjs",
+    "dev": "vite",
+    "server": "node src/server.mjs",
+    "fuzz": "node scripts/fuzz.mjs",
+    "lint": "eslint src scripts tests && node --check src/main.js && node --check src/server.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "mutation": "node scripts/mutation-check.mjs",
+    "perf-budget": "node scripts/perf-budget.mjs",
+    "check:frescor": "node scripts/check-frescor.mjs",
+    "a11y-visual": "node scripts/a11y-visual-check.mjs",
+    "typecheck": "tsc --noEmit",
+    "qa:visual": "node scripts/qa-visual.mjs",
+    "teclado-check": "node scripts/teclado-check.mjs",
+    "format-check": "node scripts/format-check.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

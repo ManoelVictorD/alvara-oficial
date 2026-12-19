@@ -1,0 +1,14 @@
+{
+  "itens": [
+    {
+      "nome": "alerta-barbacena-golpe-alvara",
+      "fonte": "Alerta da Prefeitura de Barbacena sobre o golpe do alvará, registro de 17/12/2026, fonteData em src/lib/alvara.js",
+      "atualizado_em": "2026-12-17",
+      "validadeDias": 180,
+      "contemEm": {
+        "arquivo": "src/lib/alvara.js",
+        "trecho": "fonteData: '2026-12-17'"
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "dir": "dist",
+  "base": "/",
+  "toolsDir": ".",
+  "baseline": "tests/visual/baseline-desktop.png",
+  "maxDiffRatio": 0.045,
+  "estados": {
+    "carregando": {
+      "atrasarPadrao": "**/*.js"
+    },
+    "vazio": {
+      "passos": [
+        {
+          "clicarTexto": "Painel do escritório",
+          "papel": "link"
+        },
+        {
+          "esperaTexto": "Fila de conferências deste tenant"
+        }
+      ]
+    },
+    "erro": {
+      "passos": [
+        {
+          "preencherSeletor": "#valor",
+          "valor": "0"
+        },
+        {
+          "clicarTexto": "Enviar para a fila de conferências"
+        },
+        {
+          "esperaTexto": "Dados recusados"
+        }
+      ]
+    }
+  }
+}

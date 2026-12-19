@@ -1,0 +1,9 @@
+# CODEOWNERS: quem revisa o quê (baseline A34/A70).
+# Workflows e pastas de agente são superfície de segurança: qualquer
+# mudança neles passa pelo dono do repositório.
+/.github/workflows/ @ManoelVictorD
+/.github/CODEOWNERS @ManoelVictorD
+/.claude/ @ManoelVictorD
+/.gemini/ @ManoelVictorD
+/.cursor/ @ManoelVictorD
+/.vscode/ @ManoelVictorD

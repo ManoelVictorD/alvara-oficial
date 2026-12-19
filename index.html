@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alvará Oficial: confira a cobrança antes de pagar o Pix</title>
+<meta name="description" content="SaaS de verificação de cobrança de alvará para PMEs e contadores: canal, remetente, beneficiário do Pix, CNPJ, urgência, ameaça e link viram veredito com sinais, fila de conferências e trilha de auditoria.">
+<meta name="theme-color" content="#14532d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<script src="./frame-buster.js"></script>
+<link rel="stylesheet" href="./src/styles.css">
+<link rel="stylesheet" href="a11y-elevacao.css">
+<meta property="og:title" content="Alvará Oficial">
+<meta property="og:description" content="Confira a cobrança de alvará antes de pagar: veredito com sinais, fila por empresa e auditoria. Nunca acessa o link informado.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+<a class="skip-link" href="#app">Pular para o conteúdo</a>
+<header class="topo"><div class="interno">
+<a class="marca" href="#/"><span class="selo-mini" aria-hidden="true">A</span> Alvará Oficial<small>o brasão que confere a cobrança</small></a>
+<nav aria-label="Navegação principal"><a href="#/">Verificar cobrança</a><a href="#/painel">Painel do escritório</a><a href="#/metodo">Método e fontes</a></nav>
+<span class="selo-topo">Demonstração com empresas fictícias</span>
+</div></header>
+<main id="app" tabindex="-1" aria-live="polite" aria-busy="true"><div class="estado-carregando" data-estado="carregando" role="status"><div class="skeleton" aria-hidden="true"></div><p>Carregando a conferência de alvará…</p></div><noscript><p class="erro">O Alvará Oficial precisa de JavaScript. Nesta demonstração tudo roda localmente, no seu aparelho.</p></noscript></main>
+<footer class="rodape"><p>Alvará Oficial: <strong>dado real na mensagem não prova cobrança real</strong>. Nunca pague Pix de alvará sem confirmar na prefeitura pelo canal que você já conhece. <a href="#/metodo">Método e fontes</a>.</p></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./src/main.js"></script>
+<script src="register-sw.js" defer></script>
+</body>
+</html>
