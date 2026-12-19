@@ -1,5 +1,7 @@
 # Alvará Oficial
 
+![Tela inicial em desktop, baseline visual versionada](tests/visual-baselines/desktop.png)
+
 SaaS de verificação de cobrança de alvará para PMEs e contadores. Confira a cobrança antes de pagar o Pix.
 
 Demonstração: https://manoelvictord.github.io/alvara-oficial/
