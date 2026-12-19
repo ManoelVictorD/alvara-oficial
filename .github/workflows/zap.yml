@@ -6,13 +6,14 @@
 # Roda toda semana + manualmente. O job FALHA se houver alerta HIGH
 # (verificado por scripts/zap-check.mjs sobre o report_json.json).
 #
-# Não roda em push: o alvo é o site publicado, que só existe depois do
-# deploy: e o primeiro deploy precisa do site criado via API antes.
+# Roda a cada push no main (site já publicado), semanalmente e manual.
 # A imagem Docker do ZAP é pinada (2.17.1, latest release em 11/12/2026),
 # nunca `stable` mutável.
 name: ZAP DAST
 
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "30 7 * * 0" # toda semana, domingo 07:30 UTC
   workflow_dispatch:
