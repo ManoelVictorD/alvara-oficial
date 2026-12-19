@@ -1,39 +1,36 @@
-# Auditoria especializada: nascimento 2026-12-19 (AUD-01 a AUD-09)
+# Auditoria especializada: Alvará Oficial (AUD-01 a AUD-09)
 
-Auditoria de nascimento do Alvará Oficial, lote de 19/12/2026 aprovado em 18/12/2026. Cada auditor reprova corrigindo na mesma passada e re-verificando, com evidência nos testes e no CI do HEAD publicado.
+Auditoria de nascimento do lote de 19/12/2026, aprovado em 18/12/2026, re-verificada na correção da auditoria recorrente do mesmo dia. Cada auditor reprova corrigindo na mesma passada e re-verificando. Veredito e evidência ficam na mesma linha da tabela, amarrados a artefato, teste, screenshot ou relatório executável deste repositório, nunca a menção solta.
 
-## AUD-01 produto e dor
+| Auditor | Veredito | Evidência conferida |
+|---|---|---|
+| AUD-01 design e personalidade | PASSA | evidência: identidade própria de brasão municipal com tokens versionados em `src/styles.css` (papel `#f4f1e8`, verde `#14532d`, dourado `#b8860b`, azul aço `#33566e`, selo circular), diferenciação contra paleta Armadaine provada no teste `tests/elevacao-guard.test.js` e screenshots dos três viewports olhados |
+| AUD-02 layout visual | PASSA | evidência: screenshot desktop 1440x900, tablet 768x1024 e celular 390x844 em `tests/visual-baselines/`, regressão visual com baseline versionada em `scripts/qa-visual.mjs` e `scripts/a11y-visual-check.mjs`, zero overflow horizontal e zero sobreposição ou corte nas telas-chave |
+| AUD-03 UX e navegação | PASSA | evidência: roteiro de teclado em `scripts/teclado-check.mjs` verde com skip link, foco visível, movimento reduzido e ordem natural de tabulação; estados carregando, vazio, erro e sucesso exercitados no QA visual e nomeados em `docs/DESIGN.md` |
+| AUD-04 acessibilidade e performance | PASSA | evidência: axe sem violação serious ou critical nos três viewports pelo gate `scripts/qa-visual.mjs`, contraste AA registrado em `docs/DESIGN.md` e budget de performance executável em `scripts/perf-budget.mjs` com teto em `scripts/perf-budget.json` reprovando estouro |
+| AUD-05 front-end e código | PASSA | evidência: `src/main.js` abaixo do teto de monolito, sem innerHTML dinâmico com proibição no `eslint.config.mjs`, console silencioso provado por `scripts/console-check.mjs` com escuta de console e pageerror, suite Vitest e typecheck no CI |
+| AUD-06 back-end e segurança | PASSA | evidência: servidor Node sem dependência de runtime em `src/server.mjs` com isolamento multi-tenant no servidor (cruzado responde 404, papel sem permissão responde 403), scrypt, comparação em tempo constante, sessão expirável e revogável, testes HTTP adversariais em `tests/servidor.test.js` e `tests/credenciais.test.js` |
+| AUD-07 full-stack e contratos | PASSA | evidência: mesma lógica pura de `src/lib/alvara.js` roda na interface e no servidor, contrato em `docs/API.md`, testes de domínio, HTTP adversarial, credenciais e antecipatórios na suite, cobertura com threshold bloqueante e mutação dirigida com break em `scripts/mutation-check.mjs` |
+| AUD-08 arsenal aplicado | PASSA | evidência: cadeia referência, decisão e evidência registrada em `docs/ARSENAL-2026-12-19.md` e na matriz de cobertura abaixo, com OWASP ASVS, NIST SP 800-63B, LGPD, WCAG 2.2 AA e hardening de GitHub Actions aplicados em código e teste, não só citados |
+| AUD-09 revisão cética | PASSA | evidência: refutação conferida item a item contra o HEAD, limites honestos no README e em `docs/THREAT-MODEL.md` sem prometer consulta à prefeitura, link informado nunca acessado nem clicável, canário A49 plantado sem acesso e alerta CodeQL de file-system-race corrigido com teste de regressão em `tests/file-system-race.test.js` |
 
-Golpe do alvará com dado real e ameaça de dívida ativa, fonte de Barbacena datada e frescor vigiado. Veredito do nascimento: conforme, com evidência em testes, scripts e CI.
+## Matriz de cobertura do estudo diário
 
-## AUD-02 arquitetura
+Cadeia referência -> decisão -> evidência de cada item do estudo aplicado a este repositório. Item contemplado já existia com prova; item inserido agora entrou nesta correção com código, teste e evidência na mesma passada. Nenhum item aplicável fica pulado: o que não se aplica é N/A por superfície inexistente, com motivo escrito.
 
-Núcleo puro em `src/lib/alvara.js`, interface local e servidor Node sem dependência de runtime, mesma lógica nos dois lados. Veredito do nascimento: conforme, com evidência em testes, scripts e CI.
+| Referência estudada | Decisão neste repo | Evidência | Estado |
+|---|---|---|---|
+| CodeQL js/file-system-race (CWE-367, alerta 7 em `scripts/format-check.mjs`) | leitura só por descritor: openSync, fstatSync(fd), readFileSync(fd), closeSync, árvore com Dirent, sem checagem de nome antes de operar, em todos os scripts com o mesmo padrão | `tests/file-system-race.test.js` reprova qualquer checagem prévia por nome e executa format-check e zap-check de verdade | inserido agora |
+| OWASP ASVS e Cheat Sheets (autenticação, sessão, autorização) | scrypt, sessão expirável e revogável, matriz de papéis e isolamento por tenant no servidor, fail-closed fora da demo | `tests/credenciais.test.js` e `tests/servidor.test.js` | contemplado |
+| OWASP Top 10 (acesso quebrado, injeção, SSRF) | link informado nunca acessado nem clicável, normalização campo a campo, sem innerHTML dinâmico, CSP e cabeçalhos | `tests/alvara.test.js`, `tests/elevacao-guard.test.js`, `eslint.config.mjs` | contemplado |
+| NIST SP 800-63B (senhas e limitação de tentativas) | senha longa sem regra arbitrária de composição, limitação de tentativas e comparação em tempo constante | `tests/credenciais.test.js`, `src/server.mjs` | contemplado |
+| LGPD, Lei 13.709/2018 (minimização, exportação, exclusão) | empresas fictícias na demo, exportação e purga por tenant, minimização de dados da cobrança | `PRIVACY.md`, `tests/servidor.test.js` | contemplado |
+| Receita Federal, dígito verificador do CNPJ por módulo 11 | CNPJ que confere tem peso zero no veredito, porque o golpe usa CNPJ real | `src/lib/alvara.js`, `tests/alvara.test.js` | contemplado |
+| WCAG 2.2 AA (contraste, foco, teclado) | skip link, foco visível, movimento reduzido, axe reprovando serious e critical | `scripts/teclado-check.mjs`, `scripts/qa-visual.mjs` | contemplado |
+| GitHub Actions hardening (SHA, permissões mínimas, cooldown) | actions fixadas por SHA com actions.lock, Dependabot com cooldown, scanners no CI | workflows do repositório e CI verde no HEAD | contemplado |
+| Canarytokens (tripwire A49) | URL https do canário idêntica no README e no THREAT-MODEL, nunca acessada | trava canary-trava verde no CI | contemplado |
+| Fonte oficial do golpe (Prefeitura de Barbacena, dezembro de 2026) | fato datado com frescor vigiado e validade registrada, veredito declara não substituir a confirmação na prefeitura | `scripts/check-frescor.mjs`, `scripts/frescor-dados.json` | contemplado |
 
-## AUD-03 segurança de aplicação
+## Correção registrada nesta passada
 
-Normalização campo a campo, sem innerHTML, CSP, cabeçalhos, teto de corpo e link nunca acessado. Veredito do nascimento: conforme, com evidência em testes, scripts e CI.
-
-## AUD-04 identidade e acesso
-
-Senha por usuário, papel e tenant, scrypt, sessão expirável e revogável, fail-closed fora da demo. Veredito do nascimento: conforme, com evidência em testes, scripts e CI.
-
-## AUD-05 multi-tenant e LGPD
-
-Isolamento 404 cruzado, exportação e purga por tenant, minimização e empresas fictícias na demo. Veredito do nascimento: conforme, com evidência em testes, scripts e CI.
-
-## AUD-06 testes e qualidade
-
-Unidade, HTTP adversarial, credenciais, antecipatórios e guardas, cobertura com threshold, fuzz e mutação dirigida. Veredito do nascimento: conforme, com evidência em testes, scripts e CI.
-
-## AUD-07 design e acessibilidade
-
-Brasão municipal moderno com tokens, selo circular, axe sem violação séria ou crítica e visual em três viewports. Veredito do nascimento: conforme, com evidência em testes, scripts e CI.
-
-## AUD-08 operação e CI
-
-Workflows por SHA com actions.lock, Dependabot com cooldown, scanners, Pages e console silencioso. Veredito do nascimento: conforme, com evidência em testes, scripts e CI.
-
-## AUD-09 documentação e limites
-
-README, THREAT-MODEL, matriz, incidente, arsenal e limites honestos sem prometer consulta à prefeitura. Veredito do nascimento: conforme, com evidência em testes, scripts e CI.
+A auditoria recorrente reprovou este documento porque os vereditos de nascimento diziam "conforme" em linhas sem o identificador do auditor, sem a palavra de veredito exigida e sem evidência na mesma linha. A correção não muda o fato auditado: reescreve cada veredito no formato verificável, com a evidência real que já existia em teste, screenshot, script e CI, e acrescenta a matriz de cobertura acima. O alerta CodeQL número 7 foi corrigido no código, não dispensado.

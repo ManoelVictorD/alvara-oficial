@@ -10,7 +10,7 @@
  * Uso: node scripts/a11y-visual-check.mjs <url> [pasta-screenshots]
  */
 import { chromium } from 'playwright-core';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { homedir, tmpdir } from 'node:os';
@@ -28,20 +28,37 @@ if (!url) { console.error('Uso: node scripts/a11y-visual-check.mjs <url> [pasta]
 function prepararPasta(informada) {
   if (!informada) return mkdtempSync(join(tmpdir(), 'alvara-visual-'));
   const base = resolve(informada);
-  if (existsSync(base)) {
-    const info = lstatSync(base);
-    if (info.isSymbolicLink() || !info.isDirectory()) {
+  // Sem TOCTOU (CodeQL js/file-system-race): abre com O_NOFOLLOW e
+  // confere pelo descritor; symlink falha na abertura (ELOOP) e
+  // ausencia (ENOENT) cria a pasta privada.
+  let fd;
+  try {
+    fd = openSync(base, constants.O_RDONLY | constants.O_NOFOLLOW);
+    if (!fstatSync(fd).isDirectory()) {
       throw new Error(`pasta de screenshots não é um diretório válido: ${base}`);
     }
-  } else {
-    mkdirSync(base, { recursive: true, mode: 0o700 });
-  }
+  } catch (erro) {
+    if (erro && erro.code === 'ENOENT') {
+      mkdirSync(base, { recursive: true, mode: 0o700 });
+    } else if (erro && erro.code === 'ELOOP') {
+      throw new Error(`pasta de screenshots não é um diretório válido: ${base}`);
+    } else { throw erro; }
+  } finally { if (fd !== undefined) closeSync(fd); }
   return mkdtempSync(join(base, 'run-'));
 }
 const pastaInformada = process.argv[3] && !process.argv[3].startsWith('--')
   ? process.argv[3] : undefined;
 const pasta = prepararPasta(pastaInformada);
 
+// Sem TOCTOU (CodeQL js/file-system-race): candidato e provado abrindo
+// o descritor (openSync + fstatSync(fd)), nunca por checagem de nome.
+function arquivoAcessivel(p) {
+  let fd;
+  try {
+    fd = openSync(p, 'r');
+    return fstatSync(fd).isFile();
+  } catch { return false; } finally { if (fd !== undefined) closeSync(fd); }
+}
 function findChromium() {
   const candidates = [];
   if (process.env.CHROMIUM_EXECUTABLE) candidates.push(process.env.CHROMIUM_EXECUTABLE);
@@ -53,7 +70,7 @@ function findChromium() {
     }
   } catch { /* tenta sistema */ }
   candidates.push('/usr/bin/google-chrome', '/usr/bin/chromium');
-  return candidates.find((p) => p && existsSync(p)) ?? null;
+  return candidates.find((p) => p && arquivoAcessivel(p)) ?? null;
 }
 const executablePath = findChromium();
 if (!executablePath) { console.error('FALHOU: nenhum Chromium encontrado.'); process.exit(2); }
@@ -107,12 +124,24 @@ try {
     await page.waitForTimeout(150);
     const foto = await page.screenshot({ path: join(pasta, `${nome}.png`), fullPage: false });
     const baselinePath = join(BASELINES, `${nome}.png`);
-    if (ATUALIZAR || !existsSync(baselinePath)) {
-      writeFileSync(baselinePath, foto);
+    // Sem TOCTOU: baseline e lida pelo descritor; ausencia (ENOENT)
+    // cria com flag exclusiva 'wx', nunca checando o nome antes.
+    let baselineBytes = null;
+    if (!ATUALIZAR) {
+      let fdBase;
+      try {
+        fdBase = openSync(baselinePath, 'r');
+        if (fstatSync(fdBase).isFile()) baselineBytes = readFileSync(fdBase);
+      } catch (erro) {
+        if (!erro || erro.code !== 'ENOENT') throw erro;
+      } finally { if (fdBase !== undefined) closeSync(fdBase); }
+    }
+    if (ATUALIZAR || baselineBytes === null) {
+      writeFileSync(baselinePath, foto, ATUALIZAR ? undefined : { flag: 'wx' });
       console.log(`baseline visual ${nome} ${ATUALIZAR ? 'atualizada' : 'criada'}`);
     } else {
       const atual = PNG.sync.read(foto);
-      const base = PNG.sync.read(readFileSync(baselinePath));
+      const base = PNG.sync.read(baselineBytes);
       if (atual.width !== base.width || atual.height !== base.height) {
         console.error(`${nome}: tamanho divergiu da baseline (${atual.width}x${atual.height} vs ${base.width}x${base.height})`);
         falhas += 1;

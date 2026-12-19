@@ -3,20 +3,28 @@
 // houver qualquer alerta HIGH (ou se o relatório não existir / estiver
 // malformado: nunca declarar "sem HIGH" sem ler o relatório).
 // Uso: node scripts/zap-check.mjs [caminho-do-report_json.json]
+// Sem TOCTOU (CodeQL js/file-system-race): abre uma vez com openSync,
+// confere fstatSync(fd).isFile() e le do descritor com readFileSync(fd);
+// ausência é detectada pelo erro da abertura, nunca por checagem prévia.
 
-import { readFileSync, existsSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, readFileSync } from 'node:fs';
 
 const caminho = process.argv[2] ?? 'report_json.json';
-if (!existsSync(caminho)) {
-  console.error(`FALHOU: relatório ZAP não encontrado em ${caminho}: o DAST não rodou.`);
-  process.exit(1);
-}
 let relatorio;
+let fd;
 try {
-  relatorio = JSON.parse(readFileSync(caminho, 'utf8'));
-} catch {
-  console.error('FALHOU: relatório ZAP malformado (JSON inválido).');
+  fd = openSync(caminho, 'r');
+  if (!fstatSync(fd).isFile()) throw new Error('nao-e-arquivo');
+  relatorio = JSON.parse(readFileSync(fd, 'utf8'));
+} catch (erro) {
+  if (erro && erro.code === 'ENOENT') {
+    console.error(`FALHOU: relatório ZAP não encontrado em ${caminho}: o DAST não rodou.`);
+  } else {
+    console.error('FALHOU: relatório ZAP malformado (JSON inválido).');
+  }
   process.exit(1);
+} finally {
+  if (fd !== undefined) closeSync(fd);
 }
 const sites = relatorio.site ?? [];
 const altos = [];

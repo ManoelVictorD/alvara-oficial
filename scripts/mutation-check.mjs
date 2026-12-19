@@ -4,7 +4,7 @@
 // = teste fraco = exit 1. Score mínimo (break) = 100% dos mutantes
 // dirigidos mortos; ampliar a lista é a próxima subida do ratchet
 // (meta registrada na matriz). Sem tocar o repo de trabalho.
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, cpSync, fstatSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,7 +28,14 @@ for (const [arquivo, original, mutado, descricao] of CONFIG.mutants) {
     cpSync(raiz, tmp, { recursive: true, filter: (s) => !s.includes("node_modules") && !s.includes("/.git") && !s.includes("/coverage") && !s.includes("/dist") });
     const pacoteRaiz = CONFIG.pacote === "." ? raiz : join(raiz, CONFIG.pacote);
     const pacoteTmp = CONFIG.pacote === "." ? tmp : join(tmp, CONFIG.pacote);
-    if (existsSync(join(pacoteRaiz, "node_modules"))) spawnSync("ln", ["-s", join(pacoteRaiz, "node_modules"), join(pacoteTmp, "node_modules")]);
+    // Sem TOCTOU (CodeQL js/file-system-race): prova o diretorio pelo
+    // descritor antes de linkar; ausencia cai no catch e segue sem link.
+    let fdDeps;
+    try {
+      fdDeps = openSync(join(pacoteRaiz, "node_modules"), "r");
+      if (fstatSync(fdDeps).isDirectory()) spawnSync("ln", ["-s", join(pacoteRaiz, "node_modules"), join(pacoteTmp, "node_modules")]);
+    } catch { /* sem node_modules local: a suite alvo falha alto */ }
+    finally { if (fdDeps !== undefined) closeSync(fdDeps); }
     const alvo = join(tmp, arquivo);
     const fonte = readFileSync(alvo, "utf8");
     if (!fonte.includes(original)) { console.error(`ERRO: trecho do mutant não encontrado em ${arquivo}: ${original}`); process.exit(2); }

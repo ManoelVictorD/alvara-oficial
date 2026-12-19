@@ -1,15 +1,27 @@
 // Teclado em uso (ESP-16): skip link, foco visivel, movimento reduzido,
 // ordem natural de tabulacao. Falha (exit 1) se regredir.
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const pular = new Set(['node_modules','.git','coverage','dist']);
 let alvo = null;
-(function andar(d){ if (alvo) return; for (const n of readdirSync(d)) { if (pular.has(n)) continue;
-  const p = join(d,n); if (statSync(p).isDirectory()) andar(p);
-  else if (n === 'index.html' && !alvo) alvo = p; } })('.');
+// Sem TOCTOU (CodeQL js/file-system-race): Dirent na arvore e leitura
+// por descritor (openSync + fstatSync(fd) + readFileSync(fd)).
+function lerArquivo(p) {
+  let fd;
+  try {
+    fd = openSync(p, 'r');
+    if (!fstatSync(fd).isFile()) throw new Error('nao-e-arquivo');
+    return readFileSync(fd, 'utf8');
+  } finally { if (fd !== undefined) closeSync(fd); }
+}
+(function andar(d){ if (alvo) return; for (const entrada of readdirSync(d, { withFileTypes: true })) {
+  if (pular.has(entrada.name)) continue;
+  const p = join(d, entrada.name);
+  if (entrada.isDirectory()) andar(p);
+  else if (entrada.isFile() && entrada.name === 'index.html' && !alvo) alvo = p; } })('.');
 if (!alvo) { console.error('sem index.html'); process.exit(1); }
-const html = readFileSync(alvo, 'utf8');
-const cssExt = (() => { try { return readFileSync(join(alvo, '..', 'a11y-elevacao.css'), 'utf8'); } catch { return ''; } })();
+const html = lerArquivo(alvo);
+const cssExt = (() => { try { return lerArquivo(join(alvo, '..', 'a11y-elevacao.css')); } catch { return ''; } })();
 const tudo = html + cssExt;
 const erros = [];
 if (!html.includes('skip-link')) erros.push('sem skip link');

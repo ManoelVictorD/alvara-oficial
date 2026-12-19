@@ -11,7 +11,7 @@
 // QA_VISUAL_SHOTS=<dir> grava os screenshots dos 3 viewports p/ revisão.
 import { execSync } from "node:child_process";
 import { createServer } from "node:http";
-import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -65,7 +65,20 @@ const VIEWPORTS = [
   { nome: "mobile", width: 390, height: 844 },
 ];
 
-if (!existsSync(join(dir, entry))) {
+// Sem TOCTOU (CodeQL js/file-system-race): a entrada e aberta uma vez
+// pelo descritor e os bytes lidos servem de fallback SPA; ausencia e
+// o erro da abertura, nunca checagem de nome antes de ler.
+let entryBytes = null;
+{
+  let fd;
+  try {
+    fd = openSync(join(dir, entry), "r");
+    if (fstatSync(fd).isFile()) entryBytes = readFileSync(fd);
+  } catch { entryBytes = null; } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+if (entryBytes === null) {
   console.error(`ERRO: ${dir}/${entry} não existe (rode o build antes).`);
   process.exit(2);
 }
@@ -89,7 +102,7 @@ const servidor = createServer((req, res) => {
   if (dados === null) {
     if (extname(caminho) && extname(caminho) !== ".html") { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { "content-type": "text/html" });
-    res.end(readFileSync(join(dir, entry)));
+    res.end(entryBytes);
     return;
   }
   res.writeHead(200, { "content-type": tipos[extname(arquivo)] ?? "application/octet-stream" });
@@ -98,16 +111,23 @@ const servidor = createServer((req, res) => {
 await new Promise((r) => servidor.listen(0, "127.0.0.1", r));
 const url = `http://127.0.0.1:${servidor.address().port}${base}`;
 
+function arquivoAcessivel(p) {
+  let fd;
+  try {
+    fd = openSync(p, "r");
+    return fstatSync(fd).isFile();
+  } catch { return false; } finally { if (fd !== undefined) closeSync(fd); }
+}
 function findChrome() {
   for (const env of ["CHROMIUM_EXECUTABLE", "CHROME_PATH"]) {
-    if (process.env[env] && existsSync(process.env[env])) return process.env[env];
+    if (process.env[env] && arquivoAcessivel(process.env[env])) return process.env[env];
   }
   const cache = join(homedir(), ".cache", "ms-playwright");
   try {
     for (const entryName of readdirSync(cache).sort().reverse()) {
       for (const rel of ["chrome-headless-shell-linux64/chrome-headless-shell", "chrome-linux/chrome", "chrome-linux64/chrome"]) {
         const p = join(cache, entryName, rel);
-        if (existsSync(p)) return p;
+        if (arquivoAcessivel(p)) return p;
       }
     }
   } catch { /* cache ausente */ }

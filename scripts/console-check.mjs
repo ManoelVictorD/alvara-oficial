@@ -7,13 +7,22 @@
  * Uso: CHROMIUM_EXECUTABLE=/caminho node scripts/console-check.mjs <url>
  */
 import { chromium } from 'playwright-core';
-import { existsSync, readdirSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 const url = process.argv[2];
 if (!url) { console.error('Uso: node scripts/console-check.mjs <url>'); process.exit(2); }
 
+// Sem TOCTOU (CodeQL js/file-system-race): candidato e provado abrindo
+// o descritor (openSync + fstatSync(fd)), nunca por checagem de nome.
+function arquivoAcessivel(p) {
+  let fd;
+  try {
+    fd = openSync(p, 'r');
+    return fstatSync(fd).isFile();
+  } catch { return false; } finally { if (fd !== undefined) closeSync(fd); }
+}
 function findChromium() {
   const candidates = [];
   if (process.env.CHROMIUM_EXECUTABLE) candidates.push(process.env.CHROMIUM_EXECUTABLE);
@@ -26,7 +35,7 @@ function findChromium() {
     }
   } catch { /* sem cache: tenta binários do sistema */ }
   candidates.push('/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser');
-  return candidates.find((p) => p && existsSync(p)) ?? null;
+  return candidates.find((p) => p && arquivoAcessivel(p)) ?? null;
 }
 const executablePath = findChromium();
 if (!executablePath) { console.error('FALHOU: nenhum Chromium encontrado (defina CHROMIUM_EXECUTABLE).'); process.exit(2); }
