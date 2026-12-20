@@ -1,1 +1,86 @@
-{"background_color": "#f4f1e8", "description": "Verificação de cobrança de alvará para PMEs e contadores: veredito com sinais, fila por empresa e auditoria.", "display": "standalone", "icons": [{"purpose": "any", "sizes": "192x192", "src": "icons/icon-192.png", "type": "image/png"}, {"purpose": "any", "sizes": "512x512", "src": "icons/icon-512.png", "type": "image/png"}, {"purpose": "maskable", "sizes": "512x512", "src": "icons/maskable-512.png", "type": "image/png"}], "lang": "pt-BR", "name": "Alvará Oficial", "orientation": "portrait", "scope": "./", "short_name": "Alvará Oficial", "start_url": "./", "theme_color": "#14532d"}
+{
+  "background_color": "#f4f1e8",
+  "description": "Verificação de cobrança de alvará para PMEs e contadores: veredito com sinais, fila por empresa e auditoria.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Alvará Oficial",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Alvará Oficial",
+  "start_url": "./",
+  "theme_color": "#14532d",
+  "shortcuts": [
+    {
+      "name": "Verificar cobrança",
+      "short_name": "Verificar",
+      "url": "./#/",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Painel do escritório",
+      "short_name": "Painel",
+      "url": "./#/painel",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Método e fontes",
+      "short_name": "Método",
+      "url": "./#/metodo",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/desktop.png",
+      "sizes": "1440x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Tela principal em computador"
+    },
+    {
+      "src": "screenshots/celular.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Tela principal no celular"
+    }
+  ]
+}
