@@ -16,7 +16,7 @@ Camada de especialistas aplicada no nascimento e re-verificada na correção da 
 | ESP-10 | Cloud/DevOps/SRE | PASSA | workflows por SHA com actions.lock, Dependabot com cooldown, Pages publicado, SLO em `docs/SLO.md` e rollback em `docs/ROLLBACK.md` |
 | ESP-11 | Segurança ofensiva | PASSA | HTTP adversarial, credenciais e antecipatórios na suíte, canário A49 plantado sem acesso, `docs/TESTE-ADVERSARIO.md` |
 | ESP-12 | Segurança defensiva/AppSec | PASSA | scanners no CI (CodeQL, Semgrep, Gitleaks, Trivy, TruffleHog, zizmor), normalização campo a campo, cabeçalhos, teto de corpo, link nunca acessado e alerta file-system-race corrigido com regressão em `tests/file-system-race.test.js` |
-| ESP-13 | Privacidade/LGPD/governança de IA Aplicada | PASSA | minimização, empresas fictícias na demo, exportação e purga por tenant em `PRIVACY.md` e `tests/servidor.test.js` |
+| ESP-13 | Privacidade/LGPD/governança de IA Aplicada | PASSA | minimização, empresas fictícias na demo, exportação e purga por tenant, estado local cifrado pelo cofre AES-GCM em `src/lib/cofre.js` com migração do legado, exportar e apagar provados em `tests/cofre.test.js` e `PRIVACY.md` |
 | ESP-14 | QA/testes | PASSA | unidade, HTTP adversarial, credenciais, antecipatórios e guardas na suíte, matriz em `docs/MATRIZ-TESTES.md` e QA visual executável |
 | ESP-15 | Performance | PASSA | budget de bytes medido e reprovando estouro em `scripts/perf-budget.mjs` com teto em `scripts/perf-budget.json` |
 | ESP-16 | Acessibilidade | PASSA | axe sem serious ou critical, skip link com âncora, foco visível e ordem natural de teclado em `scripts/teclado-check.mjs` |
@@ -55,3 +55,19 @@ Registro: este repositório também está no cluster de semelhança de
 arquétipo 0,73 da varredura semanal. Nesta passada só o CLS foi
 corrigido, sem redesenho; o arquétipo segue na fila de design nomeada
 da varredura, não foi mexido aqui.
+
+## Correção ESP-13 em 2026-12-21 (frente B, passada das 13:30)
+
+Veredito ESP-13 no HEAD deste commit: PASSA. A varredura semanal das
+06:45 apontou estado da demonstração (tenants, empresas, conferências e trilha) persistido em claro no navegador a partir do
+HEAD anterior `caaccfd3fd1762a06b7bfa3bf078eac23cba5f26`. Correção aplicada nesta passada: cofre local
+WebCrypto em `src/lib/cofre.js` (AES-GCM 256, chave gerada no aparelho, não
+extraível, guardada no IndexedDB, no padrão provado em agenda-simples
+e simples-hibrido), migração do dado legado em claro na primeira
+carga, fail-closed sem WebCrypto/IndexedDB (nada gravado em claro),
+exportar legível por ação da pessoa e apagar que remove o cifrado e a
+chave. Prova automatizada em `tests/cofre.test.js`: cifra sem vazar texto claro,
+migração do legado, exportar, apagar com cópia antiga indecifrável e
+degradação sem gravar em claro. Interface e identidade visual sem
+mudança de desenho; só o botão de apagar dados do aparelho foi
+acrescentado onde faltava, nas classes já existentes.
