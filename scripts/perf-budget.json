@@ -3,6 +3,6 @@
     "src",
     "index.html"
   ],
-  "maxBytes": 74179,
-  "nota": "medido 70647 bytes em 19/12/2026 no nascimento +5% ratchet; meta: reduzir"
+  "maxBytes": 80117,
+  "nota": "medido 78546 bytes em 21/12/2026 apos o cofre ESP-13 (AES-GCM), teto medido +2% ratchet (antes +5%); meta: reduzir"
 }
