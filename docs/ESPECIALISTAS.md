@@ -14,16 +14,44 @@ Camada de especialistas aplicada no nascimento e re-verificada na correção da 
 | ESP-08 | Desktop | N/A | sem app desktop: superfície inexistente, produto é web e servidor local |
 | ESP-09 | IoT/embarcados | N/A | sem firmware nem hardware: superfície inexistente |
 | ESP-10 | Cloud/DevOps/SRE | PASSA | workflows por SHA com actions.lock, Dependabot com cooldown, Pages publicado, SLO em `docs/SLO.md` e rollback em `docs/ROLLBACK.md` |
-| ESP-11 | Segurança ofensiva | PASSA | HTTP adversarial, credenciais e antecipatórios na suite, canário A49 plantado sem acesso, `docs/TESTE-ADVERSARIO.md` |
+| ESP-11 | Segurança ofensiva | PASSA | HTTP adversarial, credenciais e antecipatórios na suíte, canário A49 plantado sem acesso, `docs/TESTE-ADVERSARIO.md` |
 | ESP-12 | Segurança defensiva/AppSec | PASSA | scanners no CI (CodeQL, Semgrep, Gitleaks, Trivy, TruffleHog, zizmor), normalização campo a campo, cabeçalhos, teto de corpo, link nunca acessado e alerta file-system-race corrigido com regressão em `tests/file-system-race.test.js` |
 | ESP-13 | Privacidade/LGPD/governança de IA Aplicada | PASSA | minimização, empresas fictícias na demo, exportação e purga por tenant em `PRIVACY.md` e `tests/servidor.test.js` |
-| ESP-14 | QA/testes | PASSA | unidade, HTTP adversarial, credenciais, antecipatórios e guardas na suite, matriz em `docs/MATRIZ-TESTES.md` e QA visual executável |
+| ESP-14 | QA/testes | PASSA | unidade, HTTP adversarial, credenciais, antecipatórios e guardas na suíte, matriz em `docs/MATRIZ-TESTES.md` e QA visual executável |
 | ESP-15 | Performance | PASSA | budget de bytes medido e reprovando estouro em `scripts/perf-budget.mjs` com teto em `scripts/perf-budget.json` |
 | ESP-16 | Acessibilidade | PASSA | axe sem serious ou critical, skip link com âncora, foco visível e ordem natural de teclado em `scripts/teclado-check.mjs` |
-| ESP-17 | Código limpo/higiene | PASSA | lint, typecheck, suite Vitest, cobertura com threshold, fuzz e mutação dirigida com break executáveis no CI e em `scripts/mutation-check.mjs` |
+| ESP-17 | Código limpo/higiene | PASSA | lint, typecheck, suíte Vitest, cobertura com threshold, fuzz e mutação dirigida com break executáveis no CI e em `scripts/mutation-check.mjs` |
 | ESP-18 | Documentação/DX | PASSA | README, THREAT-MODEL, matriz de testes, resposta a incidente, arsenal e limites honestos sem prometer consulta à prefeitura |
 | ESP-19 | Release/supply chain | PASSA | SBOM CycloneDX, auditoria de dependências, Socket, lockfile versionado e release fechada em `.github/workflows/release.yml` |
 | ESP-20 | Observabilidade/incidente | PASSA | trilha de auditoria encadeada por hash, console-zero no navegador, SLO em `docs/SLO.md` e plano em `docs/INCIDENT-RESPONSE.md` |
 | ESP-21 | Dados/ML/IA Aplicada | N/A | sem modelo nem ML real: superfície inexistente, `docs/MODEL-CARD.md` registra o limite |
 
 Nenhuma disciplina aplicável ficou sem veredito. N/A só por superfície inexistente, com o motivo na linha.
+
+## Varredura semanal 21/12/2026: correção de CLS (ESP-04/ESP-15)
+
+Vereditos amarrados ao HEAD novo desta correção (o commit que introduz
+esta seção, sobre `596a6f702b2d`); o histórico acima fica intacto.
+Achado da captura 05:30 no Pages: CLS celular 390px de 0,181 (teto
+0,1), desktop 1440px 0,078. Causa raiz: o skeleton de carregamento de
+180px deixava o rodapé visível na primeira pintura e a renderização o
+empurrava para fora da tela. Correção na raiz, sem esconder conteúdo:
+o estado carregando reserva a altura da viewport
+(`main[aria-busy="true"] { min-height: 100svh }` em `src/styles.css`),
+o rodapé nasce abaixo da dobra e não se move; renderizado, o main
+volta à altura natural. Regressão nomeada em
+`tests/regressão-cls-mobile-2026-12-21.test.js`. Medição local
+servindo a interface real com atraso de JS reproduzindo o Pages
+(playwright-core, 1440/768/390): antes 0,0784/0,0814/0,1811, depois
+0,0000/0,0000/0,0000, console zero, overflow horizontal zero,
+screenshot celular olhado, suíte verde.
+
+| Especialista | Disciplina | Veredito semanal | Evidência |
+|---|---|---|---|
+| ESP-04 | Front-end | PASSA após correção | reserva de espaço do estado inicial em `src/styles.css`, regressão `tests/regressão-cls-mobile-2026-12-21.test.js`, CLS 0,0000 nas três larguras |
+| ESP-15 | Performance | PASSA após correção | CLS celular 0,181 para 0,0000 medido, budget de bytes segue dentro do teto em `scripts/perf-budget.mjs` |
+
+Registro: este repositório também está no cluster de semelhança de
+arquétipo 0,73 da varredura semanal. Nesta passada só o CLS foi
+corrigido, sem redesenho; o arquétipo segue na fila de design nomeada
+da varredura, não foi mexido aqui.

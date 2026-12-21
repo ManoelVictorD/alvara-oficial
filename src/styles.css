@@ -97,10 +97,21 @@ th { color: var(--verde); }
 .metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: var(--esp-2); }
 .metrica { background: var(--verde); color: var(--papel); border-radius: var(--raio); padding: var(--esp-2); }
 .metrica strong { display: block; font-family: var(--fonte-titulo); font-size: 1.9rem; color: var(--dourado-claro); }
-.skeleton { height: 180px; border-radius: var(--raio); background: linear-gradient(100deg, var(--papel-2) 40%, #fffdf7 50%, var(--papel-2) 60%); background-size: 200% 100%; animation: brilho 1.4s infinite; }
+/* CLS (varredura semanal 21/12/2026): o estado carregando reserva a
+   altura da viewport inteira, então o rodapé nasce abaixo da dobra e
+   não é empurrado quando a interface renderiza (antes o skeleton de
+   180px deixava o rodapé visivel e o salto media CLS 0,181 no celular
+   390px). A reserva e do estado inicial, nenhum conteúdo e escondido:
+   renderizado, o main volta a altura natural do conteúdo. */
+main[aria-busy="true"] { min-height: 100svh; }
+.estado-carregando {
+  min-height: calc(100svh - var(--esp-3) - var(--esp-4));
+  display: flex; flex-direction: column; gap: var(--esp-2);
+}
+.skeleton { flex: 1; min-height: 180px; border-radius: var(--raio); background: linear-gradient(100deg, var(--papel-2) 40%, #fffdf7 50%, var(--papel-2) 60%); background-size: 200% 100%; animation: brilho 1.4s infinite; }
 @keyframes brilho { to { background-position: -200% 0; } }
-.rodape { border-top: 3px double var(--dourado); background: var(--papel-2); }
-.rodape p { max-width: var(--largura); margin: 0 auto; padding: var(--esp-2); color: var(--tinta-suave); }
+.rodapé { border-top: 3px double var(--dourado); background: var(--papel-2); }
+.rodapé p { max-width: var(--largura); margin: 0 auto; padding: var(--esp-2); color: var(--tinta-suave); }
 #toast { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); background: var(--verde); color: var(--papel); padding: 0.7rem 1.2rem; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 0.25s; max-width: 92vw; text-align: center; }
 #toast.visivel { opacity: 1; }
 @media (max-width: 640px) {
