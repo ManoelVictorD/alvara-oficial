@@ -85,3 +85,24 @@ assíncrona, somando as entradas de layout-shift sem entrada recente
 da pessoa: 0,0000 em 1440px, 0,0000 em 768px e 0,0000 em 390px. Regressão nomeada em
 `tests/regressao-cls-mobile-2026-12-21.test.js`, que trava a reserva
 de altura do conteúdo assíncrono.
+
+## ESP-16 Acessibilidade: cores forçadas (2026-12-22)
+
+- Veredito: PASSA. Suporte real a `@media (forced-colors: active)` em
+  `a11y-elevacao.css`, folha que a interface já carrega, sem redesenho e sem tocar
+  na identidade fora desse modo.
+- Critério: borda em `CanvasText`, fundo `Canvas`, link `LinkText`,
+  botão `ButtonFace`/`ButtonText`, campo `Field`/`FieldText`, foco
+  `:focus-visible` com contorno de 3px em `Highlight`, estado atual e
+  selecionado com contorno `Highlight`, desabilitado em `GrayText`,
+  selo/status/alerta com borda própria para nenhuma informação depender
+  só de cor de fundo, e `canvas`/`svg`/`img` com
+  `forced-color-adjust: auto`. Nenhum `forced-color-adjust: none`: a
+  paleta escolhida pela pessoa nunca é anulada.
+- Gate executável: `tests/forced-colors-esp16.test.js` cobra a media query, o foco visível em
+  `Highlight`, as cores do sistema e a ligação da folha na página, na
+  suíte de testes que o CI já executa. Remover o bloco reprova o CI.
+- Prova de render: Chromium headless local com emulação
+  `forced-colors: active` via CDP sobre a página real do repositório,
+  com `matchMedia` ativo e estilos computados conferidos; números e
+  HEAD final no relatório da passada de 2026-12-22 16:30, frente B.
