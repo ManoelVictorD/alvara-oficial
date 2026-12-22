@@ -26,6 +26,7 @@
     "server": "node src/server.mjs",
     "fuzz": "node scripts/fuzz.mjs",
     "lint": "eslint src scripts tests && node --check src/main.js && node --check src/server.mjs",
+    "design-lint": "node scripts/design-lint.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "vitest run",
     "test:watch": "vitest",
