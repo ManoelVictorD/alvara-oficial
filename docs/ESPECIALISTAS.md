@@ -106,3 +106,5 @@ de altura do conteúdo assíncrono.
   `forced-colors: active` via CDP sobre a página real do repositório,
   com `matchMedia` ativo e estilos computados conferidos; números e
   HEAD final no relatório da passada de 2026-12-22 16:30, frente B.
+
+Operacao: procedimento em [RUNBOOK.md](RUNBOOK.md) (ESP-20, 2026-12-23).
