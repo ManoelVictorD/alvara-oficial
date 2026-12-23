@@ -108,3 +108,17 @@ de altura do conteúdo assíncrono.
   HEAD final no relatório da passada de 2026-12-22 16:30, frente B.
 
 Operacao: procedimento em [RUNBOOK.md](RUNBOOK.md) (ESP-20, 2026-12-23).
+
+## ESP-17 Código limpo: knip como gate (2026-12-23)
+
+- Veredito: PASSA. Código morto e dependência sem uso viraram gate
+  executável: knip 6.57.0 fixado em devDependencies, configuração em
+  `knip.json` com as entradas reais do projeto, script `npm run knip` e
+  passo próprio no CI (`.github/workflows/ci.yml`) que reprova em
+  qualquer achado. Gate rodado localmente com dependências instaladas
+  antes do commit.
+- Achados da primeira rodada e destino de cada um: 1 dependência apontada, axe-core, carregada fora de import nos scripts de QA visual, exceção nomeada em ignoreDependencies ao lado de k6 (binário externo do teste de carga). 4 exports mortos em src/lib/alvara.js: PAPEIS sem nenhum uso, declaração removida; CANAIS, LIMITE_EMPRESAS_POR_TENANT e LIMITE_CONFERENCIAS_POR_TENANT com uso interno mantido e export removido.
+- Exceção nomeada na configuração, quando existe, é só para dependência
+  carregada fora de import (leitura do arquivo em `node_modules` ou
+  `requireTools`), uso real que o knip não enxerga. Nenhum achado foi
+  silenciado sem justificativa e o gate não foi enfraquecido.

@@ -21,8 +21,6 @@ export const FONTE = {
   validadeDias: 180,
 };
 
-export const PAPEIS = ['admin', 'operador', 'publico'];
-
 // Matriz de autorização (a MESMA é aplicada no servidor, nunca só no
 // cliente; o cliente apenas esconde o que o servidor recusaria).
 const PERMISSOES = {
@@ -128,7 +126,7 @@ export function normalizarEmpresa(bruto) {
   };
 }
 
-export const CANAIS = ['email', 'whatsapp', 'sms', 'telefone', 'carta', 'site'];
+const CANAIS = ['email', 'whatsapp', 'sms', 'telefone', 'carta', 'site'];
 
 // Cobrança recebida, normalizada campo a campo. O link entra só como
 // texto para leitura do host: nunca é acessado, nunca vira href.
@@ -298,8 +296,8 @@ export function iguaisSeguro(a, b) {
 
 // --- Fila de conferências por empresa -----------------------------------
 // Tetos por tenant: rota pública/autenticada não enche a memória.
-export const LIMITE_EMPRESAS_POR_TENANT = 200;
-export const LIMITE_CONFERENCIAS_POR_TENANT = 1000;
+const LIMITE_EMPRESAS_POR_TENANT = 200;
+const LIMITE_CONFERENCIAS_POR_TENANT = 1000;
 
 export function cadastrarEmpresa(estado, tenantId, bruto) {
   const tenant = estado.tenants.find((t) => t.id === tenantId);
