@@ -1,7 +1,7 @@
 {
   "description": "Alvará Oficial: SaaS de verificação de cobrança de alvará para PMEs e contadores contra o golpe que usa razão social, CNPJ e endereço reais e cobra Pix com ameaça de dívida ativa. Veredito com sinais, fila de conferências por empresa, isolamento multi-tenant no servidor e trilha de auditoria encadeada.",
   "devDependencies": {
-    "@eslint/js": "9.39.1",
+    "@eslint/js": "10.0.1",
     "@vitest/coverage-v8": "5.1.2",
     "axe-core": "4.14.1",
     "eslint": "9.39.1",
