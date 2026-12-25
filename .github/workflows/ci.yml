@@ -320,7 +320,7 @@ jobs:
       # intercepta o `npm ci --ignore-scripts` e bloqueia pacote malicioso ou suspeito
       # antes de entrar. O `sfw` prefixa o comando explicitamente.
       - name: Socket Firewall (free)
-        uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
         with:
           mode: firewall-free
           github-token: ${{ secrets.GITHUB_TOKEN }}
