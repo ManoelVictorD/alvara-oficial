@@ -122,3 +122,34 @@ Operacao: procedimento em [RUNBOOK.md](RUNBOOK.md) (ESP-20, 2026-12-23).
   carregada fora de import (leitura do arquivo em `node_modules` ou
   `requireTools`), uso real que o knip não enxerga. Nenhum achado foi
   silenciado sem justificativa e o gate não foi enfraquecido.
+
+## ESP-15 a ESP-21 (2026-12-26)
+
+- ESP-15 N/A: a página do Alvará Oficial não tem imagem de conteúdo em
+  raster; o veredito, os sinais e a trilha são texto, canvas e SVG
+  desenhados na hora. Sem `<img>` de conteúdo, não há candidato de
+  largura para declarar em `srcset`, e inventar um seria mentir o tamanho.
+- ESP-16 PASSA, corrigido nesta passada: as três vistas por hash
+  (verificar, painel e método) dividiam o título único do `index.html`.
+  Agora `src/main.js` troca `document.title` a cada vista, com título
+  próprio para a conferência da cobrança, para a trilha do painel e para
+  o método do veredito, como pede a WCAG 2.4.2.
+- ESP-17 PASSA: varredura de captura vazia ou silenciosa executada no
+  código todo. Os blocos só com comentário têm justificativa escrita no
+  lugar: o `frame-buster.js` tenta quebrar o quadro sem ler a origem
+  cruzada, o registro do service worker trata offline como bônus e o
+  cofre segue em memória quando o estado salvo está ilegível. Nenhum
+  bloco vazio sem explicação restou.
+- ESP-18 PASSA, criado nesta passada: `.env.example` versionado lista
+  `ALVARA_PORTA` do servidor, com padrão 4174, e as variáveis de
+  ferramenta de QA, todas opcionais e sem valor real.
+- ESP-19 PASSA, já existia e foi conferido: o job `dependency-review`
+  do `ci.yml` roda em pull request com a action fixada por SHA completo
+  no padrão do `actions.lock` e `fail-on-severity: high`, reprovando
+  dependência nova ou atualizada com vulnerabilidade conhecida alta.
+- ESP-20 PASSA: `docs/SLO.md` ganhou o critério de chamar pessoa, preso
+  à sonda horária da demonstração e ao veredito sem sinais, com o que não
+  acorda ninguém nomeado.
+- ESP-21 N/A: não há treino nem serviço de modelo; o `docs/MODEL-CARD.md`
+  já registra que o veredito é regra determinística por sinais com peso.
+  Sem dado de treino, não há esquema de treino para validar.

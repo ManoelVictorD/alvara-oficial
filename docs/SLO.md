@@ -36,3 +36,16 @@ Disponibilidade vem do histórico do `uptime.yml`; veredito e frescor,
 da suíte e do `frescor-dados.yml` no CI. Revisão do alvo a cada release
 maior ou quando houver tenant real pagante, caso em que a sonda passa
 a ser por minuto no servidor hospedado.
+
+## Quando chamar uma pessoa (ESP-20, 2026-12-26)
+
+Chama pessoa somente o que junta urgência, ação possível agora e impacto
+visível ou iminente: a demonstração pública fora do ar na sonda horária
+do `uptime.yml`, porque quem recebeu cobrança de alvará pode pagar o Pix
+errado sem a conferência; ou veredito saindo sem sinais nomeados, porque
+silêncio aqui parece cobrança verdadeira. A ação esperada é conferir a
+publicação, reverter pelo `docs/ROLLBACK.md` se a causa for o deploy e
+republicar até a sonda voltar a responder. Não chama pessoa: sonda
+isolada que se recupera na hora seguinte, frescor de fonte ainda dentro
+da janela e erro de entrada respondido com motivo, pois nenhum dos três
+pede decisão imediata de ninguém.

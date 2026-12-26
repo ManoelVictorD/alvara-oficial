@@ -383,8 +383,15 @@ function paginaMetodo() {
   return frag;
 }
 
+const TITULOS = {
+  '': 'Alvará Oficial: confira a cobrança antes de pagar o Pix',
+  painel: 'Painel do Alvará Oficial: trilha de verificações',
+  metodo: 'Método do Alvará Oficial: como o veredito é calculado',
+};
+
 function renderizar() {
   const rota = location.hash.replace('#/', '') || '';
+  document.title = TITULOS[rota] ?? TITULOS[''];
   app.setAttribute('aria-busy', 'false');
   app.replaceChildren(
     rota === 'painel' ? paginaPainel() : rota === 'metodo' ? paginaMetodo() : paginaVerificar(),
