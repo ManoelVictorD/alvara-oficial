@@ -153,3 +153,10 @@ Operacao: procedimento em [RUNBOOK.md](RUNBOOK.md) (ESP-20, 2026-12-23).
 - ESP-21 N/A: não há treino nem serviço de modelo; o `docs/MODEL-CARD.md`
   já registra que o veredito é regra determinística por sinais com peso.
   Sem dado de treino, não há esquema de treino para validar.
+- Correção pós-cético (2026-12-26, mesma passada): a verificação
+  independente achou o registro do service worker em
+  `public/register-sw.js` com captura vazia e sem a justificativa que
+  esta seção afirmava existir. O arquivo agora nomeia no lugar o
+  motivo de não agir, offline como bônus e console do produto
+  silencioso, e a varredura refeita não deixou captura vazia sem
+  justificativa neste repositório.
